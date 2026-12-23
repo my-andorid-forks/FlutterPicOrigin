@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
 import 'package:picorigin/service/image_search.dart';
+import 'package:picorigin/service/app_settings.dart';
 import 'package:picorigin/widget.dart';
 
 class ImageSearchScreen extends StatefulWidget {
@@ -18,7 +19,7 @@ class ImageSearchScreenState extends State<ImageSearchScreen> {
   String _imageUrl = ''; // 默认图片链接
   File? _imageFile; // 用于存储选择的本地图片文件
   bool _isImageSelected = false; // 标记是否选择了图片
-  String _workerUrl = 'https://image-6eu.pages.dev'; // 默认 Worker 链接
+  String _workerUrl = defaultWorkerUrl;
 
   // 提升 TextEditingController 到类级别
   late TextEditingController _imageUrlController;
@@ -30,6 +31,9 @@ class ImageSearchScreenState extends State<ImageSearchScreen> {
     // 初始化控制器
     _imageUrlController = TextEditingController(text: _imageUrl);
     _workerUrlController = TextEditingController(text: _workerUrl);
+    loadWorkerUrl().then((value) {
+      if (mounted) setState(() { _workerUrl = value; _workerUrlController.text = value; });
+    });
   }
 
   @override
@@ -83,10 +87,20 @@ class ImageSearchScreenState extends State<ImageSearchScreen> {
               context,
               icon: Icons.link,
               title: AppLocalizations.of(context)!.worker_link,
-              child: TextField(
-                controller: _workerUrlController,
-                onChanged: (value) => setState(() => _workerUrl = value),
-                decoration: InputDecoration(labelText: 'Worker URL'),
+              child: Row(
+                children: [
+                  Expanded(child: TextField(
+                    controller: _workerUrlController,
+                    onChanged: (value) => setState(() => _workerUrl = value),
+                    decoration: InputDecoration(labelText: 'Worker URL'),
+                  )),
+                  const SizedBox(width: 8),
+                  ElevatedButton(onPressed: () async {
+                    await saveWorkerUrl(_workerUrlController.text);
+                    setState(() => _workerUrl = _workerUrlController.text.trim());
+                    showSnackBarGlobal('success', '图床地址保存成功');
+                  }, child: const Text('保存')),
+                ],
               ),
             ),
             if (_isLocalImage) ...[

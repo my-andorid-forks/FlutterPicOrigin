@@ -35,7 +35,11 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (file("D:\\Project\\SDK\\sign\\my-release-key.jks").exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false // 禁用代码混淆
             isShrinkResources = false // 禁用资源压缩
         }

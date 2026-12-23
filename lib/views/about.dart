@@ -1,9 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:picorigin/service/app_settings.dart';
+import 'package:picorigin/widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class AboutPage extends StatelessWidget {
+class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
+
+  @override
+  State<AboutPage> createState() => _AboutPageState();
+}
+
+class _AboutPageState extends State<AboutPage> {
+  String? _browserPackage;
+
+  @override
+  void initState() {
+    super.initState();
+    loadBrowserPackage().then((value) {
+      if (mounted) setState(() => _browserPackage = value);
+    });
+  }
+
+  Future<void> _chooseBrowser() async {
+    final browsers = await getInstalledBrowsers();
+    if (!mounted) return;
+    final selected = await showDialog<String?>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('选择浏览器'),
+        children: [
+          SimpleDialogOption(onPressed: () => Navigator.pop(context, ''), child: const Text('跟随系统默认')),
+          ...browsers.map((browser) => SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, browser['packageName']),
+            child: Text('${browser['name']} (${browser['packageName']})'),
+          )),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (selected.isEmpty) {
+      await prefs.remove(browserPackagePreferenceKey);
+    } else {
+      await prefs.setString(browserPackagePreferenceKey, selected);
+    }
+    if (mounted) setState(() => _browserPackage = selected.isEmpty ? null : selected);
+    showSnackBarGlobal('success', '浏览器设置已保存');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +77,19 @@ class AboutPage extends StatelessWidget {
               const SizedBox(height: 20),
 
               ListTile(
+                leading: const Icon(Icons.language),
+                title: const Text('选择浏览器'),
+                subtitle: Text(_browserPackage == null ? '跟随系统默认' : _browserPackage!),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _chooseBrowser,
+              ),
+              ListTile(
                 leading: const Icon(Icons.code),
                 title: Text(AppLocalizations.of(context)!.source_code),
                 subtitle: const Text('Github'),
-                onTap: () {
-                  launchUrl(
-                    Uri.parse('https://github.com/4evergr8/FlutterPicOrigin'),
-                    mode: LaunchMode.externalApplication,
-                  );
+                onTap: () async {
+                  final opened = await openWebUrl('https://github.com/4evergr8/FlutterPicOrigin');
+                  if (!opened) showSnackBarGlobal('error', '无法打开链接');
                 },
               ),
               const SizedBox(height: 8), // 添加段落间距

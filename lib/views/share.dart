@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
 import 'package:picorigin/service/image_search.dart';
+import 'package:picorigin/service/app_settings.dart';
 import 'package:picorigin/service/ocr.dart';
 import 'package:picorigin/service/qrcode.dart';
 import 'package:picorigin/service/video_download.dart';
@@ -23,12 +24,15 @@ class ShareReceiverPage extends StatefulWidget {
 
 class _ShareReceiverPageState extends State<ShareReceiverPage> {
   late TextEditingController _workerUrlController;
-  String _workerUrl = 'https://image-6eu.pages.dev'; // 默认 Worker URL
+  String _workerUrl = defaultWorkerUrl;
 
   @override
   void initState() {
     super.initState();
     _workerUrlController = TextEditingController(text: _workerUrl);
+    loadWorkerUrl().then((value) {
+      if (mounted) setState(() { _workerUrl = value; _workerUrlController.text = value; });
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {});
   }
 
@@ -139,10 +143,20 @@ class _ShareReceiverPageState extends State<ShareReceiverPage> {
                         context,
                         icon: Icons.link,
                         title: 'Worker URL',
-                        child: TextField(
-                          controller: _workerUrlController,
-                          onChanged: (value) => setState(() => _workerUrl = value),
-                          decoration: InputDecoration(labelText: 'Worker URL', hintText: ' Worker URL'),
+                        child: Row(
+                          children: [
+                            Expanded(child: TextField(
+                              controller: _workerUrlController,
+                              onChanged: (value) => setState(() => _workerUrl = value),
+                              decoration: InputDecoration(labelText: 'Worker URL', hintText: ' Worker URL'),
+                            )),
+                            const SizedBox(width: 8),
+                            ElevatedButton(onPressed: () async {
+                              await saveWorkerUrl(_workerUrlController.text);
+                              setState(() => _workerUrl = _workerUrlController.text.trim());
+                              showSnackBarGlobal('success', '图床地址保存成功');
+                            }, child: const Text('保存')),
+                          ],
                         ),
                       ),
                       SizedBox(height: 20),

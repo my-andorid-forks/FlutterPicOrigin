@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
 import 'package:picorigin/main.dart';
 import 'package:picorigin/service/ad.dart';
+import 'package:picorigin/service/app_settings.dart';
 import 'package:picorigin/service/share_handler.dart';
 import 'package:picorigin/views/about.dart';
 import 'package:picorigin/views/offline.dart';
 import 'package:picorigin/views/online.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 VoidCallback showSnackBarGlobal(String type, String text) {
   final messenger = scaffoldMessengerKey.currentState;
@@ -104,12 +104,7 @@ void showLinkButtonsPopup(BuildContext context, List<List<String>> links) {
                       return ElevatedButton(
                         onPressed: () async {
                           final uri = Uri.parse(link[1]);
-                          if (await canLaunchUrl(uri)) {
-                            await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          } else {
+                          if (!await openWebUrl(uri.toString())) {
                             showSnackBarGlobal(
                               "error",
                               '${AppLocalizations.of(context)!.can_not_open_link} ${link[1]}',
