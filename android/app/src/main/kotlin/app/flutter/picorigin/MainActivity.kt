@@ -32,12 +32,21 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun getBrowsers(): List<Map<String, String>> {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
-        val activities = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.queryIntentActivities(intent, 0)
+        val intents = listOf("http", "https").map { scheme ->
+            Intent(Intent.ACTION_VIEW, Uri.fromParts(scheme, "", null)).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+            }
+        }
+        val activities = intents.flatMap { intent ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.queryIntentActivities(
+                    intent,
+                    PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong())
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+            }
         }
         return activities.map { info ->
             mapOf(

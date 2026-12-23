@@ -28,15 +28,44 @@ class _AboutPageState extends State<AboutPage> {
     final selected = await showDialog<String?>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('选择浏览器'),
-        children: [
-          SimpleDialogOption(onPressed: () => Navigator.pop(context, ''), child: const Text('跟随系统默认')),
-          ...browsers.map((browser) => SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, browser['packageName']),
-            child: Text('${browser['name']} (${browser['packageName']})'),
-          )),
-        ],
-      ),
+          title: const Text('选择浏览器'),
+          children: [
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, ''), child: const Text('跟随系统默认')),
+            ...browsers.map((browser) => SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, browser['packageName']),
+              child: Text('${browser['name']} (${browser['packageName']})'),
+            )),
+            SimpleDialogOption(
+              onPressed: () async {
+                final packageName = await showDialog<String>(
+                  context: context,
+                  builder: (context) {
+                    final controller = TextEditingController();
+                    return AlertDialog(
+                      title: const Text('手动输入包名'),
+                      content: TextField(
+                        controller: controller,
+                        autofocus: true,
+                        decoration: const InputDecoration(hintText: '例如 com.android.chrome'),
+                      ),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, controller.text.trim()),
+                          child: const Text('保存'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+                if (packageName != null && packageName.isNotEmpty && context.mounted) {
+                  Navigator.pop(context, packageName);
+                }
+              },
+              child: const Text('手动输入包名'),
+            ),
+          ],
+        ),
     );
     if (selected == null) return;
     final prefs = await SharedPreferences.getInstance();
