@@ -103,13 +103,7 @@ void showLinkButtonsPopup(BuildContext context, List<List<String>> links) {
                     children: links.map((link) {
                       return ElevatedButton(
                         onPressed: () async {
-                          final uri = Uri.parse(link[1]);
-                          if (!await openWebUrl(uri.toString())) {
-                            showSnackBarGlobal(
-                              "error",
-                              '${AppLocalizations.of(context)!.can_not_open_link} ${link[1]}',
-                            );
-                          }
+                          await showBrowserPicker(context, link[1]);
                         },
                         child: Text(link[0]),
                       );
@@ -139,6 +133,94 @@ void showLinkButtonsPopup(BuildContext context, List<List<String>> links) {
         ),
       );
     },
+  );
+}
+
+Future<void> showBrowserPicker(BuildContext context, String url) async {
+  final browsers = await getInstalledBrowsers();
+  final history = await loadBrowserHistory();
+  final byPackage = {for (final browser in browsers) browser['packageName']!: browser};
+  final orderedPackages = [
+    ...history.where(byPackage.containsKey),
+    ...browsers
+        .map((browser) => browser['packageName']!)
+        .where((packageName) => !history.contains(packageName)),
+  ];
+
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('选择浏览器'),
+      content: SizedBox(
+        width: MediaQuery.of(dialogContext).size.width * 0.82,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(dialogContext).size.height * 0.6),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ...orderedPackages.map((packageName) {
+                final browser = byPackage[packageName]!;
+                return ListTile(
+                  title: Text('${browser['name']} ($packageName)'),
+                  onTap: () async {
+                    Navigator.pop(dialogContext);
+                    await openUrlInBrowser(url, packageName);
+                  },
+                );
+              }),
+              ListTile(
+                title: const Text('跟随系统默认'),
+                onTap: () async {
+                  Navigator.pop(dialogContext);
+                  await openUrlInBrowser(url, null);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit),
+                title: const Text('手动输入包名'),
+                onTap: () async {
+                  final packageName = await showDialog<String>(
+                    context: dialogContext,
+                    builder: (inputContext) {
+                      final controller = TextEditingController();
+                      return AlertDialog(
+                        title: const Text('手动输入包名'),
+                        content: TextField(
+                          controller: controller,
+                          autofocus: true,
+                          decoration: const InputDecoration(hintText: '例如 com.android.chrome'),
+                        ),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(inputContext), child: const Text('取消')),
+                          TextButton(
+                            onPressed: () => Navigator.pop(inputContext, controller.text.trim()),
+                            child: const Text('打开'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                  if (packageName != null && packageName.isNotEmpty && dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                    await openUrlInBrowser(url, packageName);
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.copy),
+                title: const Text('复制链接'),
+                onTap: () async {
+                  await Clipboard.setData(ClipboardData(text: url));
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                  showSnackBarGlobal('success', '链接已复制');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }
 
