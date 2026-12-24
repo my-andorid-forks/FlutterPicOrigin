@@ -36,3 +36,22 @@ jobs:
         with:
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           archive: false
+
+      - name: 使用我的固定密钥统一重签名
+        run: |
+          echo "${{ secrets.SIGN_KEYSTORE_BASE64 }}" | base64 -d > /tmp/my-key.jks
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          
+          # 自动查找编译生成的所有 apk 文件（排除无关的测试包）并重签名
+          find . -type f -name "*.apk" ! -name "*androidTest*" | while read apk; do
+            echo "正在处理: $apk"
+            "$BUILD_TOOLS/zipalign" -p -f 4 "$apk" "${apk}.aligned"
+            mv "${apk}.aligned" "$apk"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks /tmp/my-key.jks \
+              --ks-pass "pass:${{ secrets.SIGN_KEYSTORE_PASS }}" \
+              --ks-key-alias "${{ secrets.SIGN_KEY_ALIAS }}" \
+              --key-pass "pass:${{ secrets.SIGN_KEY_PASS }}" \
+              "$apk"
+          done
+          rm -f /tmp/my-key.jks
