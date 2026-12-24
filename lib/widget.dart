@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
 import 'package:picorigin/main.dart';
-import 'package:picorigin/service/ad.dart';
 import 'package:picorigin/service/app_settings.dart';
 import 'package:picorigin/service/share_handler.dart';
 import 'package:picorigin/views/about.dart';
@@ -78,8 +77,6 @@ VoidCallback showSnackBarGlobal(String type, String text) {
 // 弹窗函数
 void showLinkButtonsPopup(BuildContext context, List<List<String>> links) {
   final theme = Theme.of(context);
-  final AdManager adManager = AdManager.instance;
-
   showDialog(
     context: context,
     builder: (BuildContext context) {
@@ -119,7 +116,6 @@ void showLinkButtonsPopup(BuildContext context, List<List<String>> links) {
                     onPressed: () {
                       Navigator.of(context).pop();
 
-                      adManager.showAdThen(() {});
                     },
                     icon: const Icon(Icons.check),
                     label: Text(

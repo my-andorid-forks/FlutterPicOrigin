@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
-import 'package:picorigin/service/ad.dart';
 import 'package:picorigin/views/offline/decode_base64.dart';
 import 'package:picorigin/views/offline/decode_beast.dart';
 import 'package:picorigin/views/offline/decode_url.dart';
@@ -15,14 +14,6 @@ class IntranetPage extends StatefulWidget {
 }
 
 class _IntranetPageState extends State<IntranetPage> {
-  final AdManager _adManager = AdManager.instance;
-
-  @override
-  void initState() {
-    super.initState();
-    _adManager.loadInterstitialAd();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -47,14 +38,12 @@ class _IntranetPageState extends State<IntranetPage> {
                 title: 'URL',
                 subtitle: AppLocalizations.of(context)!.subtitle_url,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const URLDecode(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const URLDecode(),
+                    ),
+                  );
                 },
               ),
 
@@ -66,14 +55,12 @@ class _IntranetPageState extends State<IntranetPage> {
                 title: 'Base64',
                 subtitle: AppLocalizations.of(context)!.subtitle_base64,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const EncodeDecode(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const EncodeDecode(),
+                    ),
+                  );
                 },
               ),
 
@@ -85,15 +72,12 @@ class _IntranetPageState extends State<IntranetPage> {
                 title: AppLocalizations.of(context)!.beast,
                 subtitle: AppLocalizations.of(context)!.subtitle_beast,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                        const BeastEncodeDecode(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BeastEncodeDecode(),
+                    ),
+                  );
                 },
               ),
 
@@ -105,14 +89,12 @@ class _IntranetPageState extends State<IntranetPage> {
                 title: AppLocalizations.of(context)!.qr_code,
                 subtitle: AppLocalizations.of(context)!.subtitle_qrcode,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const QRCodeScan(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const QRCodeScan(),
+                    ),
+                  );
                 },
               ),
 
@@ -124,15 +106,12 @@ class _IntranetPageState extends State<IntranetPage> {
                 title: AppLocalizations.of(context)!.ocr_offline,
                 subtitle: AppLocalizations.of(context)!.subtitle_ocr,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                        const OfflineOCRScreen(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const OfflineOCRScreen(),
+                    ),
+                  );
                 },
               ),
             ],

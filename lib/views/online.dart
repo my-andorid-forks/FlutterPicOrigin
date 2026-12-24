@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
-import 'package:picorigin/service/ad.dart';
 import 'package:picorigin/views/online/search_image.dart';
 import 'package:picorigin/views/online/search_thumbnail.dart';
 import 'package:picorigin/views/online/video_backup.dart';
@@ -13,14 +12,6 @@ class InternetPage extends StatefulWidget {
 }
 
 class _InternetPageState extends State<InternetPage> {
-  final AdManager _adManager = AdManager.instance;
-
-  @override
-  void initState() {
-    super.initState();
-    _adManager.loadInterstitialAd();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -45,15 +36,12 @@ class _InternetPageState extends State<InternetPage> {
                 title: AppLocalizations.of(context)!.reverse,
                 subtitle: AppLocalizations.of(context)!.find_sourse,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                        const ImageSearchScreen(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ImageSearchScreen(),
+                    ),
+                  );
                 },
               ),
 
@@ -65,15 +53,12 @@ class _InternetPageState extends State<InternetPage> {
                 title: AppLocalizations.of(context)!.artwork,
                 subtitle: AppLocalizations.of(context)!.artwork_sourse,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                        const ThumbnailSearchScreen(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ThumbnailSearchScreen(),
+                    ),
+                  );
                 },
               ),
 
@@ -85,15 +70,12 @@ class _InternetPageState extends State<InternetPage> {
                 title: AppLocalizations.of(context)!.backup,
                 subtitle: AppLocalizations.of(context)!.backup_video,
                 onTap: () {
-                  _adManager.showAdThen(() {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                        const BackupScreen(),
-                      ),
-                    );
-                  });
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BackupScreen(),
+                    ),
+                  );
                 },
               ),
             ],
