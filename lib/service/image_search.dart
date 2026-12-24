@@ -4,21 +4,69 @@ import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
-// 1. 核心功能：根据图片 URL 拼凑各大引擎的反搜链接
-List<List<String>> generateUrls(String picUrl) {
+import 'package:shared_preferences/shared_preferences.dart';
+
+class SearchEngine {
+  const SearchEngine(this.name, this.template, {this.enabled = true});
+
+  final String name;
+  final String template;
+  final bool enabled;
+
+  static const defaults = [
+    SearchEngine('Google Lens', 'https://lens.google.com/uploadbyurl?url={url}&hl=zh-CN'),
+    SearchEngine('Yandex', 'https://yandex.com/images/search?url={url}&rpt=imageview'),
+    SearchEngine('Lenso.ai', 'https://lenso.ai/en/search-by-url?url={url}&utm_source=sbi'),
+    SearchEngine('Google', 'https://www.google.com/searchbyimage?client=app&image_url={url}&hl=zh-CN'),
+    SearchEngine('SauceNAO', 'https://saucenao.com/search.php?url={url}'),
+    SearchEngine('onegai.moe', 'https://onegai.moe/search?url={url}'),
+    SearchEngine('ascii2d', 'https://ascii2d.net/search/url/{url}'),
+    SearchEngine('TinEye', 'https://tineye.com/search/?url={url}'),
+    SearchEngine('3DIQDB', 'https://3d.iqdb.org/?url={url}'),
+    SearchEngine('IQDB', 'https://iqdb.org/?url={url}'),
+    SearchEngine('WAIT', 'https://trace.moe/?url={url}'),
+    SearchEngine('Trace.moe', 'https://trace.moe/?url={url}'),
+  ];
+
+  static bool validTemplate(String value) {
+    if (!value.contains('{url}') || RegExp(r'[\s\\]').hasMatch(value)) return false;
+    final uri = Uri.tryParse(value.replaceAll('{url}', 'placeholder'));
+    return uri != null && (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty && uri.userInfo.isEmpty && !uri.host.contains('placeholder');
+  }
+
+  static const _key = 'image_search_engines';
+  static final _prefs = SharedPreferencesAsync();
+
+  Map<String, Object> toJson() => {'name': name, 'template': template, 'enabled': enabled};
+
+  static Future<void> save(List<SearchEngine> engines) =>
+      _prefs.setString(_key, jsonEncode(engines.map((engine) => engine.toJson()).toList()));
+
+  static Future<List<SearchEngine>> load() async {
+    final raw = await _prefs.getString(_key);
+    if (raw == null) {
+      await save(defaults);
+      return defaults;
+    }
+    final records = jsonDecode(raw) as List;
+    return [
+      for (final item in records)
+        SearchEngine(
+          item['name'] as String,
+          item['template'] as String,
+          enabled: item['enabled'] as bool? ?? true,
+        ),
+    ];
+  }
+}
+
+Future<List<List<String>>> generateUrls(String picUrl) async {
+  final engines = await SearchEngine.load();
+  final encoded = Uri.encodeComponent(picUrl);
   return [
-    ['Google Lens', 'https://lens.google.com/uploadbyurl?url=$picUrl'],
-    ['Yandex.ru', 'https://yandex.ru/images/search?url=$picUrl&rpt=imageview'],
-    ['Lenso.ai', 'https://lenso.ai/en/search-by-url?url=$picUrl&utm_source=sbi'],
-    ['Google', 'https://www.google.com/searchbyimage?client=app&image_url=$picUrl'],
-    ['SauceNAO', 'https://saucenao.com/search.php?url=$picUrl'],
-    ['onegai.moe', 'https://onegai.moe/search?url=$picUrl'],
-    ['ascii2d', 'https://ascii2d.net/search/url/$picUrl'],
-    ['TinEye', 'https://tineye.com/search/?url=$picUrl'],
-    ['3DIQDB', 'https://3d.iqdb.org/?url=$picUrl'],
-    ['IQDB', 'https://iqdb.org/?url=$picUrl'],
-    ['WAIT', 'https://trace.moe/?url=$picUrl'],
-    ['Trace.moe', 'https://trace.moe/?url=$picUrl'],
+    for (final engine in engines)
+      if (engine.enabled) [engine.name, engine.template.replaceAll('{url}', encoded)],
   ];
 }
 

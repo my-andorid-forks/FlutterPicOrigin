@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
+import 'package:picorigin/views/search_engines.dart';
 import 'package:picorigin/service/image_search.dart';
 import 'package:picorigin/service/app_settings.dart';
 import 'package:picorigin/service/ocr.dart';
@@ -89,8 +90,7 @@ class _ShareReceiverPageState extends State<ShareReceiverPage> {
                       if (widget.media.content != null) {
                         final bvid = await extractBvid(widget.media.content!);
                         final picUrl = await fetchBilibiliCover(bvid);
-                        final results = generateUrls(picUrl);
-                        showLinkButtonsPopup(context, results);
+                        if (context.mounted) await showSearchEngines(context, picUrl);
                       }
                     },
                     icon: Icon(Icons.link),
@@ -171,8 +171,7 @@ class _ShareReceiverPageState extends State<ShareReceiverPage> {
                                 final imageUrl = await searchLocalImage(File(path), _workerUrlController.text);
                                 close();
                                 showSnackBarGlobal("success", imageUrl);
-                                final result = generateUrls(imageUrl);
-                                showLinkButtonsPopup(context, result);
+                                if (context.mounted) await showSearchEngines(context, imageUrl);
                               } catch (e) {
                                 close();
                                 showSnackBarGlobal("error", '$e');

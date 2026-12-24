@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
+import 'package:picorigin/views/search_engines.dart';
 import 'package:picorigin/service/image_search.dart';
 import 'package:picorigin/widget.dart';
 
@@ -72,8 +73,7 @@ class ThumbnailSearchScreenState extends State<ThumbnailSearchScreen> {
                   onPressed: () async {
                     final bvid = await extractBvid(_searchKeyword);
                     final picUrl = await fetchBilibiliCover(bvid);
-                    final results = generateUrls(picUrl);
-                    showLinkButtonsPopup(context, results);
+                    if (context.mounted) await showSearchEngines(context, picUrl);
                   },
                   icon: const Icon(Icons.search), // 添加搜索图标
                   label: Text(AppLocalizations.of(context)!.search), // 按钮文本

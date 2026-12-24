@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
 import 'package:picorigin/widget.dart';
+import 'package:picorigin/views/search_engines.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -32,6 +33,12 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
+              ListTile(
+                leading: const Icon(Icons.manage_search),
+                title: const Text('管理搜图引擎'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchEnginesPage())),
+              ),
               ListTile(
                 leading: const Icon(Icons.code),
                 title: Text(AppLocalizations.of(context)!.source_code),

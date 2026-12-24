@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:picorigin/l10n/app_localizations.dart';
+import 'package:picorigin/views/search_engines.dart';
 import 'package:picorigin/service/image_search.dart';
 import 'package:picorigin/service/app_settings.dart';
 import 'package:picorigin/widget.dart';
@@ -167,8 +168,7 @@ class ImageSearchScreenState extends State<ImageSearchScreen> {
                       final imageUrl = await searchLocalImage(_imageFile!, _workerUrl);
                       close();
                       showSnackBarGlobal("success", imageUrl);
-                      final result = generateUrls(imageUrl);
-                      showLinkButtonsPopup(context, result);
+                      if (context.mounted) await showSearchEngines(context, imageUrl);
                     } catch (e) {
                       close();
                       showSnackBarGlobal("error", '$e');
@@ -176,8 +176,7 @@ class ImageSearchScreenState extends State<ImageSearchScreen> {
                   }
                 } else {
                   try {
-                    final result = generateUrls(_imageUrl);
-                    showLinkButtonsPopup(context, result);
+                    await showSearchEngines(context, _imageUrl);
                   } catch (e) {
                     showSnackBarGlobal("error", "$e");
                   }
