@@ -31,11 +31,9 @@ jobs:
       - name: 构建 APK (按 ABI 分割)
         run: flutter build apk --release --target-platform android-arm,android-arm64 --split-per-abi
 
-      - name: 上传 arm64-v8a APK
-        uses: actions/upload-artifact@v7
-        with:
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          archive: false
+
+
+
 
       - name: 使用我的固定密钥统一重签名
         run: |
@@ -55,3 +53,12 @@ jobs:
               "$apk"
           done
           rm -f /tmp/my-key.jks
+
+      
+      - name: 上传 arm64-v8a APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          archive: false
+
+    
